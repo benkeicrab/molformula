@@ -1,4 +1,7 @@
-"""Shared domain helpers for constructing RNase T1 oligonucleotide precursors."""
+# Copyright 2026 Hiroshi Nakayama and RIKEN
+# SPDX-License-Identifier: BSD-3-Clause
+
+"""Shared domain helpers for constructing RNase T1 oligonucleotide formulas."""
 
 from molformula import Formula, sum_formulas
 
