@@ -55,11 +55,11 @@ def main(
         for row in reader:
             oligo = oligo_formula(row["sequence"])
             is_labeled = row["is_labeled"].strip().lower() == "true"
-            n = int(row["n_deproton"])
+            n_deproton = int(row["n_deproton"])
 
             oligo_anion = deprotonated(
                 transformed_oligo(oligo, is_labeled),
-                n
+                n_deproton
             )
             row["calculated_mz"] = f"{ion_mz(oligo_anion):.8f}"
             writer.writerow(row)

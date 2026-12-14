@@ -41,3 +41,13 @@ except FormulaChangeError as err:
     print(f'Rejected CO2 loss from {ketene_lost_acetaminophen}; deficits: {err.deficits}')
 else:
     raise AssertionError("Expected FormulaChangeError")
+
+# Complete atom depletion
+try:
+    make_formula_change(losses=(acetaminophen,))(acetaminophen)
+except FormulaChangeError as err:
+    assert err.zero_result
+    assert not err.deficits
+    print(f'Complete atom depletion; FormulaChangeError.zero_result: {err.zero_result}')
+else:
+    raise AssertionError("Expected FormulaChangeError")

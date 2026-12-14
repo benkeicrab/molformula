@@ -45,6 +45,12 @@ sodium_substituted = make_formula_change(
 )
 
 
+def row_dicts(path: Path) -> csv.DictReader[str]:
+    with path.open(newline="", encoding="utf-8") as f:
+        row_dicts = csv.DictReader(f, delimiter="\t")
+    return row_dicts
+
+
 def main() -> None:
     # Membrane lipids: [M+H]+, [M+HCOO]-, and [M+Na]+ (n = 1)
     n = 1
@@ -52,18 +58,19 @@ def main() -> None:
     for name, lipid in lipid_formula_map().items():
         h_ion = protonated(identity(lipid), n)
         hcoo_ion = deprotonated(formic_acid_added(lipid), n)
-        na_adduct_anion = protonated(sodium_substituted(lipid), n)
+        na_adduct_cation = protonated(sodium_substituted(lipid), n)
 
         print(
             f"{name:8s} ({to_str(lipid):12s})  "
             f"[M+H]+ {ion_mz(h_ion):8.4f}  "
             f"[M+HCOO]- {ion_mz(hcoo_ion):8.4f}  "
-            f"[M+Na]+ {ion_mz(na_adduct_anion):8.4f}"
+            f"[M+Na]+ {ion_mz(na_adduct_cation):8.4f}"
         )
 
     # RNase T1 oligonucleotides: optional 13C10 + shared H-to-Na + deprotonation
     print("\n=== RNase T1 Oligonucleotide Na Adducts ===")
     with RNA_NA_TSV.open(newline="", encoding="utf-8") as fin:
+        print(f'Short label\tSequence\tn_proton\tObserved_mz\tCalculated_mz\tError(ppm)')
         for row in csv.DictReader(fin, delimiter="\t"):
             oligo = oligo_formula(row["sequence"])
             label_op = (
@@ -71,19 +78,21 @@ def main() -> None:
                 if row["is_labeled"].strip().lower() == "true"
                 else identity
             )
-            n = int(row["n_deproton"])
+            n_deproton = int(row["n_deproton"])
 
             na_adduct_anion = deprotonated(
                 sodium_substituted(label_op(oligo)),
-                n
+                n_deproton
             )
             calc_mz = ion_mz(na_adduct_anion)
             obs_mz = float(row["observed_mz"])
             err_ppm = (obs_mz - calc_mz) / calc_mz * 1e6
 
             print(
-                f"{row['short_label']:10s}  z={-n:2d}  "
-                f"calc={calc_mz:9.4f}  obs={obs_mz:9.4f}  err={err_ppm:+5.2f} ppm"
+                f'{row['peak_id']}\t{row['short_label']}\t'
+                f'{row["sequence"]}\t{row['is_labeled']}\t'
+                f'{row['n_deproton']}\t{obs_mz}\t'
+                f'{calc_mz}\t{err_ppm}'
             )
 
 
