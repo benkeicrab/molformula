@@ -45,12 +45,6 @@ sodium_substituted = make_formula_change(
 )
 
 
-def row_dicts(path: Path) -> csv.DictReader[str]:
-    with path.open(newline="", encoding="utf-8") as f:
-        row_dicts = csv.DictReader(f, delimiter="\t")
-    return row_dicts
-
-
 def main() -> None:
     # Membrane lipids: [M+H]+, [M+HCOO]-, and [M+Na]+ (n = 1)
     n = 1
@@ -70,7 +64,7 @@ def main() -> None:
     # RNase T1 oligonucleotides: optional 13C10 + shared H-to-Na + deprotonation
     print("\n=== RNase T1 Oligonucleotide Na Adducts ===")
     with RNA_NA_TSV.open(newline="", encoding="utf-8") as fin:
-        print(f'Short label\tSequence\tn_proton\tObserved_mz\tCalculated_mz\tError(ppm)')
+        print(f'peak_id\tshort_label\tsequence\tis_labeled\tn_proton\tobserved_mz\tcalculated_mz\terror(ppm)')
         for row in csv.DictReader(fin, delimiter="\t"):
             oligo = oligo_formula(row["sequence"])
             label_op = (
@@ -89,10 +83,10 @@ def main() -> None:
             err_ppm = (obs_mz - calc_mz) / calc_mz * 1e6
 
             print(
-                f'{row['peak_id']}\t{row['short_label']}\t'
-                f'{row["sequence"]}\t{row['is_labeled']}\t'
-                f'{row['n_deproton']}\t{obs_mz}\t'
-                f'{calc_mz}\t{err_ppm}'
+                f"{row['peak_id']}\t{row['short_label']}\t"
+                f"{row["sequence"]}\t{row['is_labeled']}\t"
+                f"{row['n_deproton']}\t{obs_mz}\t"
+                f"{calc_mz}\t{err_ppm}"
             )
 
 
